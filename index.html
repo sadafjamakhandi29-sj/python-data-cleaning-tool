@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Data Cleaning Tool</title>
+<style>
+body{font-family:Arial;padding:20px;background:#f4f6fb}
+.box{background:white;padding:20px;border-radius:12px;max-width:700px;margin:auto}
+button{background:#2563eb;color:white;border:0;padding:12px 18px;border-radius:8px}
+pre{white-space:pre-wrap;background:#eef2ff;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Data Cleaning Tool</h1>
+<p>CSV file upload karo, duplicate aur khali rows hat jayengi.</p>
+<input type="file" id="file" accept=".csv"><br><br>
+<button onclick="clean()">Clean Data</button>
+<button onclick="download()">Download Clean CSV</button>
+<pre id="out">Result yaha dikhega</pre>
+</div>
+<script>
+let cleaned="";
+async function clean(){
+  const f=document.getElementById('file').files[0];
+  if(!f){alert('Pehle CSV file select karo');return;}
+  const text=await f.text();
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x);
+  cleaned=[...new Set(lines)].join("\n");
+  document.getElementById('out').textContent=
+    "Total rows pehle: "+lines.length+"\nClean rows baad me: "+cleaned.split("\n").length+"\n\n"+cleaned;
+}
+function download(){
+  if(!cleaned){alert('Pehle Clean Data dabao');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([cleaned],{type:'text/csv'}));
+  a.download='cleaned_data.csv';a.click();
+}
+</script>
+</body>
+</html>
